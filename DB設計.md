@@ -2,10 +2,11 @@
 - supabase の PostgreSQL を使っています.
 - データ検索のオーダーが O(1) となるように設計を心がけて下さい.
 - 以下では、```カラム名 : 型 ... 説明``` のようにまとめています.
+- 基本的にスネークケースで全て英数半角小文字.
 
 ## ユーザー管理に利用するテーブル
 ### users
-- ユーザの基本的な情報を保存する.
+- ユーザの基本的な情報を保存する. ユーザ作成時、自動で作成される.
 * id : uuid ... ユーザを管理する一意な ID. auth で生成される uuid (以下、auth.uid) と紐づけされている.
 * email : text ... メールアドレス.
 * username : text? ... ユーザ名.
@@ -47,35 +48,40 @@
 * created_at : timestamptz ... 作成日時
 
 ### notification_settings
-- 通知設定を管理するテーブル.
+- 通知設定を管理するテーブル. ユーザ作成時、自動で作成される.
 * id : uuid ... 通知設定を管理する一意なID.
 * system : bool ... システム設定を受けとるか.
 * event : bool ... イベント通知を受け取るか.
 * todo : bool ... ToDoに関する通知を受け取るか.
 * created_at : timestamptz ... 作成日時
 
-### 固定費
-* FixedCostId ... 固定費を管理するの一意なID
-* CreatedAt ... 作成された日時
-* Createdby ... 作成したユーザのID
-* Title ... タイトル
-* Description ... 固定費の詳細
-* Cost ... 引き落とし金額
-* DebitDate ... 引き落とされる日付
+### fixed_costs
+- 固定費を管理するテーブル. ユーザ作成時、自動で作成される.
+* id : uuid ... 固定費を識別するための一意なID. auth.uid で紐づけされている.
+* title : text ... タイトル
+* cost: numeric ... 引き落とし金額
+* debit_date: int2 ... 引き落とされる日付. 1 <= debit_date <= 31.
+* tag : text ... タグ情報.
+* created_by : uuid ... 作成者 uuid. auth.uid と紐づけ.
+* created_at : timestamptz ... 作成日時
 
-### カレンダー
-* EventId ... カレンダーイベントを管理する一意な ID. 
-* CreatedBy ... 作成者の UserId .
-* Title ... タイトル
-* Description ... 詳細
-* StartTime ... 開始時間
-* EndTime ... 終了時間
-
-### ToDo
-* TodoId ... Todo を管理する一意なID
-* Title ... タイトル
-* Description ... 詳細
-* DeadLine ... 締め切り日時
-* Cost ... 費用
+### finance
+- 予算等の財務目標を管理するテーブル. ユーザ作成時、自動で作成される.
+* id : uuid ... 予算を管理する一意なID. auth.uid に紐づけされている.
+* savings_goal : int8 ... 貯金目標.
+* food : int8 ... 食費目標.
+* entertainment : int8 ... 娯楽費.
+* clothing : int8 ... 衣服費.
+* daily_goods : int8 ... 日用品費.
+* other : int8 ... その他費用.
+* created_at : timestamptz ... 作成日時
 
 ## 運営用のテーブル
+### notifications
+- 通知情報を管理するテーブル.
+* id : uuid ... 通知を識別するための一意なID.
+* title : text ... タイトル.
+* description : text ... 通知の本文.
+* type : enum ... 通知タイプ.
+* close_date : date ... 通知表示を終了する日付.
+* created_at : timestamptz ... 作成日時.
